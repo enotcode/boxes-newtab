@@ -1,0 +1,166 @@
+{
+  "locale": {
+    "message": "es"
+  },
+  "extName": {
+    "message": "Cajas"
+  },
+  "extDescription": {
+    "message": "Una nueva pestaña con cajas de colores para los sitios que abres cada día."
+  },
+  "newTab": {
+    "message": "Nueva pestaña"
+  },
+  "search": {
+    "message": "Buscar sitio o etiqueta"
+  },
+  "customize": {
+    "message": "Personalizar"
+  },
+  "done": {
+    "message": "Listo"
+  },
+  "tags": {
+    "message": "Etiquetas"
+  },
+  "all": {
+    "message": "Todos"
+  },
+  "editHint": {
+    "message": "Haz clic en una tarjeta para editarla. Puedes arrastrar tarjetas y cajas."
+  },
+  "exportFile": {
+    "message": "Guardar una copia"
+  },
+  "importFile": {
+    "message": "Cargar desde un archivo"
+  },
+  "address": {
+    "message": "Dirección"
+  },
+  "name": {
+    "message": "Nombre"
+  },
+  "optional": {
+    "message": "Opcional"
+  },
+  "tagsField": {
+    "message": "Etiquetas, separadas por comas"
+  },
+  "box": {
+    "message": "Caja"
+  },
+  "key": {
+    "message": "Tecla"
+  },
+  "pressKey": {
+    "message": "Pulsa"
+  },
+  "wideCard": {
+    "message": "Tarjeta ancha"
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "label": {
+    "message": "Título"
+  },
+  "color": {
+    "message": "Color"
+  },
+  "cardsPerRow": {
+    "message": "Tarjetas por fila"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "emptyTitle": {
+    "message": "Aún no hay cajas"
+  },
+  "emptyText": {
+    "message": "Crea la primera y añade los sitios que abres cada día."
+  },
+  "createBox": {
+    "message": "Crear una caja"
+  },
+  "newBox": {
+    "message": "Nueva caja"
+  },
+  "editBox": {
+    "message": "Editar caja"
+  },
+  "addSite": {
+    "message": "Añadir sitio"
+  },
+  "editSite": {
+    "message": "Editar sitio"
+  },
+  "nothingFound": {
+    "message": "Sin resultados"
+  },
+  "unlabeledBox": {
+    "message": "Sin título, n.º $NUMBER$ ($COLOR$)",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Escribe la dirección de un sitio, por ejemplo github.com"
+  },
+  "siteDeleted": {
+    "message": "Sitio eliminado"
+  },
+  "boxDeleted": {
+    "message": "Caja eliminada"
+  },
+  "boxesLoaded": {
+    "message": "Cajas cargadas desde el archivo"
+  },
+  "badFile": {
+    "message": "Este archivo no contiene cajas. Elige uno guardado desde esta página"
+  },
+  "saveFailed": {
+    "message": "No se pudieron guardar los cambios"
+  },
+  "blue": {
+    "message": "Azul"
+  },
+  "pink": {
+    "message": "Rosa"
+  },
+  "yellow": {
+    "message": "Amarillo"
+  },
+  "green": {
+    "message": "Verde"
+  },
+  "orange": {
+    "message": "Naranja"
+  },
+  "sky": {
+    "message": "Celeste"
+  },
+  "violet": {
+    "message": "Violeta"
+  },
+  "mint": {
+    "message": "Menta"
+  },
+  "graphite": {
+    "message": "Grafito"
+  },
+  "credit": {
+    "message": "Cajas · Hecho con ❤️ por enotcode"
+  }
+}

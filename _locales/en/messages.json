@@ -1,0 +1,166 @@
+{
+  "locale": {
+    "message": "en"
+  },
+  "extName": {
+    "message": "Boxes"
+  },
+  "extDescription": {
+    "message": "A new tab page with colorful boxes for the sites you open every day."
+  },
+  "newTab": {
+    "message": "New Tab"
+  },
+  "search": {
+    "message": "Find a site or tag"
+  },
+  "customize": {
+    "message": "Customize"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "tags": {
+    "message": "Tags"
+  },
+  "all": {
+    "message": "All"
+  },
+  "editHint": {
+    "message": "Click a card to edit it. Drag cards and boxes to rearrange them."
+  },
+  "exportFile": {
+    "message": "Save a copy to a file"
+  },
+  "importFile": {
+    "message": "Load from a file"
+  },
+  "address": {
+    "message": "Address"
+  },
+  "name": {
+    "message": "Name"
+  },
+  "optional": {
+    "message": "Optional"
+  },
+  "tagsField": {
+    "message": "Tags, separated by commas"
+  },
+  "box": {
+    "message": "Box"
+  },
+  "key": {
+    "message": "Key"
+  },
+  "pressKey": {
+    "message": "Press one"
+  },
+  "wideCard": {
+    "message": "Wide card"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "label": {
+    "message": "Label"
+  },
+  "color": {
+    "message": "Color"
+  },
+  "cardsPerRow": {
+    "message": "Cards per row"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "emptyTitle": {
+    "message": "No boxes yet"
+  },
+  "emptyText": {
+    "message": "Create your first one and fill it with the sites you open every day."
+  },
+  "createBox": {
+    "message": "Create a box"
+  },
+  "newBox": {
+    "message": "New box"
+  },
+  "editBox": {
+    "message": "Edit box"
+  },
+  "addSite": {
+    "message": "Add site"
+  },
+  "editSite": {
+    "message": "Edit site"
+  },
+  "nothingFound": {
+    "message": "Nothing found"
+  },
+  "unlabeledBox": {
+    "message": "No label, #$NUMBER$ ($COLOR$)",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Enter a site address, such as github.com"
+  },
+  "siteDeleted": {
+    "message": "Site deleted"
+  },
+  "boxDeleted": {
+    "message": "Box deleted"
+  },
+  "boxesLoaded": {
+    "message": "Boxes loaded from the file"
+  },
+  "badFile": {
+    "message": "This file has no boxes in it. Choose a file saved from this page"
+  },
+  "saveFailed": {
+    "message": "Could not save your changes"
+  },
+  "blue": {
+    "message": "Blue"
+  },
+  "pink": {
+    "message": "Pink"
+  },
+  "yellow": {
+    "message": "Yellow"
+  },
+  "green": {
+    "message": "Green"
+  },
+  "orange": {
+    "message": "Orange"
+  },
+  "sky": {
+    "message": "Light blue"
+  },
+  "violet": {
+    "message": "Violet"
+  },
+  "mint": {
+    "message": "Mint"
+  },
+  "graphite": {
+    "message": "Graphite"
+  },
+  "credit": {
+    "message": "Boxes · Made with ❤️ by enotcode"
+  }
+}

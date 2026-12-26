@@ -1,0 +1,166 @@
+{
+  "locale": {
+    "message": "de"
+  },
+  "extName": {
+    "message": "Boxen"
+  },
+  "extDescription": {
+    "message": "Ein neuer Tab mit bunten Boxen für die Websites, die du täglich öffnest."
+  },
+  "newTab": {
+    "message": "Neuer Tab"
+  },
+  "search": {
+    "message": "Website oder Tag suchen"
+  },
+  "customize": {
+    "message": "Anpassen"
+  },
+  "done": {
+    "message": "Fertig"
+  },
+  "tags": {
+    "message": "Tags"
+  },
+  "all": {
+    "message": "Alle"
+  },
+  "editHint": {
+    "message": "Klicke auf eine Karte, um sie zu bearbeiten. Karten und Boxen lassen sich verschieben."
+  },
+  "exportFile": {
+    "message": "Kopie als Datei speichern"
+  },
+  "importFile": {
+    "message": "Aus Datei laden"
+  },
+  "address": {
+    "message": "Adresse"
+  },
+  "name": {
+    "message": "Name"
+  },
+  "optional": {
+    "message": "Optional"
+  },
+  "tagsField": {
+    "message": "Tags, durch Kommas getrennt"
+  },
+  "box": {
+    "message": "Box"
+  },
+  "key": {
+    "message": "Taste"
+  },
+  "pressKey": {
+    "message": "Drücken"
+  },
+  "wideCard": {
+    "message": "Breite Karte"
+  },
+  "delete": {
+    "message": "Löschen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "label": {
+    "message": "Beschriftung"
+  },
+  "color": {
+    "message": "Farbe"
+  },
+  "cardsPerRow": {
+    "message": "Karten pro Reihe"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "emptyTitle": {
+    "message": "Noch keine Boxen"
+  },
+  "emptyText": {
+    "message": "Erstelle deine erste Box und fülle sie mit Websites, die du täglich öffnest."
+  },
+  "createBox": {
+    "message": "Box erstellen"
+  },
+  "newBox": {
+    "message": "Neue Box"
+  },
+  "editBox": {
+    "message": "Box bearbeiten"
+  },
+  "addSite": {
+    "message": "Website hinzufügen"
+  },
+  "editSite": {
+    "message": "Website bearbeiten"
+  },
+  "nothingFound": {
+    "message": "Nichts gefunden"
+  },
+  "unlabeledBox": {
+    "message": "Ohne Beschriftung, Nr. $NUMBER$ ($COLOR$)",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Gib eine Website-Adresse ein, z. B. github.com"
+  },
+  "siteDeleted": {
+    "message": "Website gelöscht"
+  },
+  "boxDeleted": {
+    "message": "Box gelöscht"
+  },
+  "boxesLoaded": {
+    "message": "Boxen aus der Datei geladen"
+  },
+  "badFile": {
+    "message": "Diese Datei enthält keine Boxen. Wähle eine Datei, die hier gespeichert wurde"
+  },
+  "saveFailed": {
+    "message": "Änderungen konnten nicht gespeichert werden"
+  },
+  "blue": {
+    "message": "Blau"
+  },
+  "pink": {
+    "message": "Rosa"
+  },
+  "yellow": {
+    "message": "Gelb"
+  },
+  "green": {
+    "message": "Grün"
+  },
+  "orange": {
+    "message": "Orange"
+  },
+  "sky": {
+    "message": "Hellblau"
+  },
+  "violet": {
+    "message": "Violett"
+  },
+  "mint": {
+    "message": "Mint"
+  },
+  "graphite": {
+    "message": "Graphit"
+  },
+  "credit": {
+    "message": "Boxen · Mit ❤️ gemacht von enotcode"
+  }
+}

@@ -1,0 +1,388 @@
+'use strict';
+
+// Color id -> [background, text]. The id is also the message key of the color name.
+const COLORS = {
+  blue: ['#2438c9', '#ffffff'], pink: ['#f7b7cd', '#14172b'],
+  yellow: ['#ffc53d', '#14172b'], green: ['#0f5b4b', '#ffffff'],
+  orange: ['#f4733d', '#14172b'], sky: ['#8cc9f5', '#14172b'],
+  violet: ['#6b3fb8', '#ffffff'], mint: ['#9fdcb8', '#14172b'],
+  graphite: ['#3a4058', '#ffffff'],
+};
+const t = (key, ...args) => chrome.i18n.getMessage(key, args.map(String));
+const $ = (id) => document.getElementById(id);
+const linkDialog = $('linkDialog'), boxDialog = $('boxDialog');
+const linkForm = linkDialog.querySelector('form'), boxForm = boxDialog.querySelector('form');
+
+const TAB = crypto.randomUUID(); // tells this tab's own saves from other tabs' saves
+let boxes = [];
+let editing = false, tag = '', drag = null;
+let linkCtx = null, boxCtx = null; // id being edited in each dialog, null when adding
+let undoState = null, toastTimer = 0;
+
+// ---------- localization ----------
+for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+for (const attr of ['placeholder', 'aria-label']) {
+  for (const node of document.querySelectorAll(`[data-i18n-${attr}]`)) {
+    node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`)));
+  }
+}
+// Keep the regional variant (en-GB), but never mix a fallback translation with another language's dates
+const uiLanguage = chrome.i18n.getUILanguage();
+const locale = uiLanguage.split('-')[0] === t('locale').split('-')[0] ? uiLanguage : t('locale');
+document.documentElement.lang = t('locale');
+
+// ---------- data ----------
+function parseUrl(text) {
+  const s = String(text ?? '').trim();
+  if (!s) return null;
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : 'https://' + s);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+  } catch { return null; }
+}
+const hostName = (url) => new URL(url).hostname.replace(/^www\./, '');
+const parseTags = (list) => [...new Set(list.map((t) => String(t).trim().toLowerCase()).filter(Boolean))];
+
+// Normalizes data coming from storage or an imported file
+function clean(data) {
+  if (!Array.isArray(data)) return [];
+  return data.filter((b) => b && typeof b === 'object').map((b) => ({
+    id: crypto.randomUUID(),
+    ...(typeof b.id === 'string' && { id: b.id }),
+    name: String(b.name ?? ''),
+    color: Object.hasOwn(COLORS, b.color) ? b.color : 'blue',
+    cols: Math.min(8, Math.max(1, Math.round(Number(b.cols)) || 3)),
+    links: (Array.isArray(b.links) ? b.links : []).filter((l) => l && parseUrl(l.url)).map((l) => ({
+      id: typeof l.id === 'string' ? l.id : crypto.randomUUID(),
+      url: parseUrl(l.url),
+      name: String(l.name ?? '') || hostName(parseUrl(l.url)),
+      tags: parseTags(Array.isArray(l.tags) ? l.tags : []),
+      key: /^[A-Z0-9]$/.test(l.key) ? l.key : '',
+      big: Boolean(l.big),
+    })),
+  }));
+}
+// Shortcuts are handed out in this order; a site keeps its key until the user changes it
+const KEYS = [...'1234567890QWERTYUIOPASDFGHJKLZXCVBNM'];
+function nextKey() {
+  const used = new Set(boxes.flatMap((b) => b.links.map((l) => l.key)));
+  return KEYS.find((k) => !used.has(k)) ?? '';
+}
+// Data saved before automatic shortcuts has no autoKeys mark: give keys to the sites that lack them
+function load(data) {
+  boxes = clean(data?.boxes);
+  if (data?.autoKeys) return;
+  for (const b of boxes) for (const l of b.links) l.key ||= nextKey();
+}
+function save() {
+  render();
+  chrome.storage.local.set({ data: { by: TAB, autoKeys: true, boxes } }).catch(() => toast(t('saveFailed')));
+}
+const findBox = (id) => boxes.find((b) => b.id === id);
+function takeLink(id) {
+  for (const b of boxes) {
+    const i = b.links.findIndex((l) => l.id === id);
+    if (i >= 0) return b.links.splice(i, 1)[0];
+  }
+}
+function withUndo(text, change) {
+  const before = structuredClone(boxes);
+  change();
+  save();
+  toast(text, before);
+}
+function toast(text, before = null) {
+  undoState = before;
+  $('toast').querySelector('span').textContent = text;
+  $('toast').querySelector('button').hidden = !before;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+}
+$('toast').querySelector('button').onclick = () => {
+  boxes = undoState;
+  $('toast').hidden = true;
+  save();
+};
+
+// ---------- icons ----------
+const faviconUrl = (page) => {
+  const u = new URL(chrome.runtime.getURL('/_favicon/'));
+  u.searchParams.set('pageUrl', page);
+  u.searchParams.set('size', '64');
+  return u.href;
+};
+const readIcon = async (page) => {
+  const bytes = new Uint8Array(await (await fetch(faviconUrl(page))).arrayBuffer());
+  return bytes.join();
+};
+const blankIcon = readIcon('https://no-such-site.invalid/').catch(() => '');
+const iconCache = new Map(); // url -> whether Chrome has a real icon for it
+function hasIcon(url) {
+  if (!iconCache.has(url)) {
+    iconCache.set(url, Promise.all([readIcon(url), blankIcon]).then(([a, b]) => a !== b, () => false));
+  }
+  return iconCache.get(url);
+}
+
+// ---------- rendering ----------
+function el(name, props = {}, ...children) {
+  const node = Object.assign(document.createElement(name), props);
+  node.append(...children);
+  return node;
+}
+function matches(link) {
+  const q = $('search').value.trim().toLowerCase();
+  return (!tag || link.tags.includes(tag)) &&
+    (!q || [link.name, link.url, ...link.tags].some((s) => s.toLowerCase().includes(q)));
+}
+function render() {
+  document.body.classList.toggle('editing', editing);
+  $('edit').textContent = editing ? t('done') : t('customize');
+  $('edit').setAttribute('aria-pressed', editing);
+  $('tools').hidden = !editing;
+  $('search').parentElement.hidden = editing;
+
+  const tags = [...new Set(boxes.flatMap((b) => b.links.flatMap((l) => l.tags)))];
+  if (!tags.includes(tag)) tag = '';
+  $('tags').replaceChildren(...(tags.length && !editing ? ['', ...tags] : []).map((name) => {
+    const b = el('button', { type: 'button', textContent: name || t('all'), onclick: () => { tag = name; render(); } });
+    b.setAttribute('aria-pressed', name === tag);
+    return b;
+  }));
+
+  const main = $('boxes');
+  if (!boxes.length && !editing) {
+    main.replaceChildren(el('div', { className: 'empty' },
+      el('h2', { textContent: t('emptyTitle') }),
+      el('p', { textContent: t('emptyText') }),
+      el('button', { type: 'button', className: 'btn primary', textContent: t('createBox'), onclick: () => openBox() })));
+    return;
+  }
+  const filtering = !editing && (tag || $('search').value.trim());
+  const nodes = boxes.filter((b) => !filtering || b.links.some(matches)).map((b) => renderBox(b, filtering));
+  if (editing) nodes.push(el('button', { type: 'button', className: 'newbox', textContent: t('newBox'), onclick: () => openBox() }));
+  else if (!nodes.length) nodes.push(el('div', { className: 'empty' }, el('h2', { textContent: t('nothingFound') })));
+  main.replaceChildren(...nodes);
+}
+function renderBox(box, filtering) {
+  const node = el('section', { className: 'box' });
+  node.style.setProperty('--c', COLORS[box.color][0]);
+  node.style.setProperty('--on', COLORS[box.color][1]);
+  node.style.setProperty('--cols', box.cols);
+  if (box.name || editing) {
+    const head = el('div', { className: 'head' }, el('h2', { textContent: box.name }));
+    if (editing) head.append(el('button', { type: 'button', textContent: t('editBox'), onclick: () => openBox(box.id) }));
+    node.append(head);
+  }
+  const list = el('div', { className: 'links' });
+  list.append(...box.links.filter((l) => !filtering || matches(l)).map((l) => renderLink(l)));
+  if (editing) {
+    list.append(el('button', { type: 'button', className: 'link add', textContent: t('addSite'), onclick: () => openLink(box.id) }));
+    makeDraggable(node, 'box', box.id);
+  }
+  node.append(list);
+  return node;
+}
+function renderLink(link) {
+  const node = editing
+    ? el('button', { type: 'button', onclick: () => openLink(null, link.id) })
+    : el('a', { href: link.url });
+  node.className = link.big ? 'link big' : 'link';
+  node.title = link.name;
+  const letter = el('i', { textContent: [...link.name][0].toUpperCase(), ariaHidden: 'true' });
+  node.append(letter, el('span', { textContent: link.name }));
+  if (link.key) node.append(el('kbd', { textContent: link.key }));
+  hasIcon(link.url).then((ok) => {
+    if (ok) letter.replaceWith(el('img', { src: faviconUrl(link.url), alt: '', draggable: false }));
+  });
+  if (editing) makeDraggable(node, 'link', link.id);
+  return node;
+}
+
+// ---------- drag and drop ----------
+function makeDraggable(node, type, id) {
+  node.draggable = true;
+  node.addEventListener('dragstart', (e) => {
+    e.stopPropagation();
+    drag = { type, id };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+    node.classList.add('dragging');
+  });
+  node.addEventListener('dragend', () => { drag = null; node.classList.remove('dragging'); });
+  // A card can be dropped on a card or a box, a box only on another box
+  const accepts = () => drag && drag.id !== id && (drag.type === 'link' || type === 'box');
+  node.addEventListener('dragover', (e) => {
+    if (drag?.id === id) { e.stopPropagation(); return; }
+    if (!accepts()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    document.querySelectorAll('.over').forEach((n) => n !== node && n.classList.remove('over'));
+    node.classList.add('over');
+  });
+  node.addEventListener('dragleave', () => node.classList.remove('over'));
+  node.addEventListener('drop', (e) => {
+    if (drag?.id === id) { e.stopPropagation(); return; }
+    if (!accepts()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const r = node.getBoundingClientRect();
+    move(drag, type, id, e.clientX > r.left + r.width / 2);
+    drag = null;
+  });
+}
+function move(from, type, id, after) {
+  if (from.type === 'box') {
+    const i = boxes.findIndex((b) => b.id === from.id);
+    if (i < 0) return;
+    const [box] = boxes.splice(i, 1);
+    boxes.splice(boxes.findIndex((b) => b.id === id) + (after ? 1 : 0), 0, box);
+  } else {
+    const link = takeLink(from.id);
+    if (!link) return;
+    if (type === 'box') findBox(id).links.push(link);
+    else {
+      const box = boxes.find((b) => b.links.some((l) => l.id === id));
+      box.links.splice(box.links.findIndex((l) => l.id === id) + (after ? 1 : 0), 0, link);
+    }
+  }
+  save();
+}
+
+// ---------- site dialog ----------
+function openLink(boxId, linkId = null) {
+  const box = linkId ? boxes.find((b) => b.links.some((l) => l.id === linkId)) : findBox(boxId);
+  const link = box.links.find((l) => l.id === linkId);
+  const f = linkForm.elements;
+  linkCtx = linkId;
+  $('linkTitle').textContent = link ? t('editSite') : t('addSite');
+  linkForm.querySelector('.error').textContent = '';
+  linkForm.querySelector('[data-act=delete]').hidden = !link;
+  f.box.replaceChildren(...boxes.map((b, i) => new Option(b.name || t('unlabeledBox', i + 1, t(b.color)), b.id)));
+  f.box.value = box.id;
+  f.url.value = link?.url ?? '';
+  f.name.value = link?.name ?? '';
+  f.tags.value = link?.tags.join(', ') ?? '';
+  f.key.value = link ? link.key : nextKey();
+  f.big.checked = link?.big ?? false;
+  linkDialog.showModal();
+  f.url.focus();
+}
+// Use the typed Latin letter or digit; on other layouts (Cyrillic, AZERTY digits) fall back to the physical key
+const keyOf = (e) => (/^[a-z\d]$/i.test(e.key) ? e.key.toUpperCase() : /^(?:Key|Digit)(.)$/.exec(e.code)?.[1] ?? '');
+linkForm.elements.key.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Backspace' || e.key === 'Delete') e.target.value = '';
+  else if (keyOf(e)) e.target.value = keyOf(e);
+  else return;
+  e.preventDefault();
+});
+linkForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = linkForm.elements;
+  const url = parseUrl(f.url.value);
+  if (!url) {
+    linkForm.querySelector('.error').textContent = t('badAddress');
+    f.url.focus();
+    return;
+  }
+  const target = findBox(f.box.value);
+  if (!target) { linkDialog.close(); return; }
+  const link = {
+    id: linkCtx ?? crypto.randomUUID(), url, name: f.name.value.trim() || hostName(url),
+    tags: parseTags(f.tags.value.split(',')), key: f.key.value, big: f.big.checked,
+  };
+  // A key opens exactly one site: whoever had this key gets another one below
+  const robbed = link.key && boxes.flatMap((b) => b.links).find((l) => l.key === link.key && l.id !== link.id);
+  const at = target.links.findIndex((l) => l.id === link.id);
+  if (at >= 0) target.links[at] = link;
+  else { takeLink(link.id); target.links.push(link); }
+  if (robbed) { robbed.key = ''; robbed.key = nextKey(); }
+  linkDialog.close();
+  save();
+});
+linkForm.querySelector('[data-act=delete]').onclick = () => {
+  linkDialog.close();
+  withUndo(t('siteDeleted'), () => takeLink(linkCtx));
+};
+
+// ---------- box dialog ----------
+$('colors').append(...Object.entries(COLORS).map(([id, [hex]]) => {
+  const title = t(id);
+  const input = el('input', { type: 'radio', name: 'color', value: id, title, ariaLabel: title });
+  input.style.setProperty('--c', hex);
+  return input;
+}));
+function openBox(id = null) {
+  const box = findBox(id);
+  const f = boxForm.elements;
+  boxCtx = id;
+  $('boxTitle').textContent = box ? t('editBox') : t('newBox');
+  boxForm.querySelector('[data-act=delete]').hidden = !box;
+  f.name.value = box?.name ?? '';
+  f.cols.value = box?.cols ?? 3;
+  const names = Object.keys(COLORS);
+  f.color.value = box?.color ?? names.find((c) => !boxes.some((b) => b.color === c)) ?? names[boxes.length % names.length];
+  boxDialog.showModal();
+}
+boxForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = boxForm.elements;
+  const values = { name: f.name.value.trim(), color: f.color.value, cols: Number(f.cols.value) };
+  const box = findBox(boxCtx);
+  if (box) Object.assign(box, values);
+  else boxes.push({ id: crypto.randomUUID(), ...values, links: [] });
+  editing = true; // show where to add sites right away
+  boxDialog.close();
+  save();
+});
+boxForm.querySelector('[data-act=delete]').onclick = () => {
+  boxDialog.close();
+  withUndo(t('boxDeleted'), () => { boxes = boxes.filter((b) => b.id !== boxCtx); });
+};
+document.querySelectorAll('[data-act=cancel]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
+
+// ---------- backup file ----------
+$('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ autoKeys: true, boxes }, null, 2)], { type: 'application/json' }));
+  el('a', { href: url, download: 'boxes.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data?.boxes)) throw new Error('no boxes');
+    withUndo(t('boxesLoaded'), () => load(data));
+  } catch { toast(t('badFile')); }
+};
+
+// ---------- search, shortcuts, startup ----------
+$('edit').onclick = () => { editing = !editing; tag = ''; $('search').value = ''; render(); };
+$('search').addEventListener('input', render);
+$('search').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.value.trim()) document.querySelector('a.link')?.click();
+  if (e.key === 'Escape') { e.target.value = ''; e.target.blur(); render(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (editing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.target.closest?.('input,select,dialog')) return;
+  if (e.key === '/' || e.code === 'Slash') { e.preventDefault(); $('search').focus(); return; }
+  const key = keyOf(e);
+  const link = key && boxes.flatMap((b) => b.links).find((l) => l.key === key);
+  if (link) window.open(link.url, '_blank', 'noopener');
+});
+// Another open tab changed the boxes
+chrome.storage.onChanged.addListener((changes, area) => {
+  const data = changes.data?.newValue;
+  if (area !== 'local' || !data || data.by === TAB) return;
+  load(data);
+  render();
+});
+const today = new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+$('date').textContent = today[0].toLocaleUpperCase(locale) + today.slice(1);
+chrome.storage.local.get('data').then(({ data }) => { load(data); render(); });

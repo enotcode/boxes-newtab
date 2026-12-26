@@ -1,0 +1,166 @@
+{
+  "locale": {
+    "message": "fr"
+  },
+  "extName": {
+    "message": "Boîtes"
+  },
+  "extDescription": {
+    "message": "Un nouvel onglet avec des boîtes colorées pour les sites de tous les jours."
+  },
+  "newTab": {
+    "message": "Nouvel onglet"
+  },
+  "search": {
+    "message": "Trouver un site ou un tag"
+  },
+  "customize": {
+    "message": "Personnaliser"
+  },
+  "done": {
+    "message": "Terminé"
+  },
+  "tags": {
+    "message": "Tags"
+  },
+  "all": {
+    "message": "Tous"
+  },
+  "editHint": {
+    "message": "Clique sur une carte pour la modifier. Les cartes et les boîtes peuvent être déplacées."
+  },
+  "exportFile": {
+    "message": "Enregistrer une copie"
+  },
+  "importFile": {
+    "message": "Charger un fichier"
+  },
+  "address": {
+    "message": "Adresse"
+  },
+  "name": {
+    "message": "Nom"
+  },
+  "optional": {
+    "message": "Facultatif"
+  },
+  "tagsField": {
+    "message": "Tags, séparés par des virgules"
+  },
+  "box": {
+    "message": "Boîte"
+  },
+  "key": {
+    "message": "Touche"
+  },
+  "pressKey": {
+    "message": "Appuie"
+  },
+  "wideCard": {
+    "message": "Carte large"
+  },
+  "delete": {
+    "message": "Supprimer"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "label": {
+    "message": "Libellé"
+  },
+  "color": {
+    "message": "Couleur"
+  },
+  "cardsPerRow": {
+    "message": "Cartes par ligne"
+  },
+  "undo": {
+    "message": "Annuler"
+  },
+  "emptyTitle": {
+    "message": "Aucune boîte pour le moment"
+  },
+  "emptyText": {
+    "message": "Crée ta première boîte et ajoutes-y les sites que tu ouvres chaque jour."
+  },
+  "createBox": {
+    "message": "Créer une boîte"
+  },
+  "newBox": {
+    "message": "Nouvelle boîte"
+  },
+  "editBox": {
+    "message": "Modifier la boîte"
+  },
+  "addSite": {
+    "message": "Ajouter un site"
+  },
+  "editSite": {
+    "message": "Modifier le site"
+  },
+  "nothingFound": {
+    "message": "Aucun résultat"
+  },
+  "unlabeledBox": {
+    "message": "Sans libellé, nº $NUMBER$ ($COLOR$)",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Saisis l’adresse d’un site, par exemple github.com"
+  },
+  "siteDeleted": {
+    "message": "Site supprimé"
+  },
+  "boxDeleted": {
+    "message": "Boîte supprimée"
+  },
+  "boxesLoaded": {
+    "message": "Boîtes chargées depuis le fichier"
+  },
+  "badFile": {
+    "message": "Ce fichier ne contient aucune boîte. Choisis un fichier enregistré depuis cette page"
+  },
+  "saveFailed": {
+    "message": "Impossible d’enregistrer les modifications"
+  },
+  "blue": {
+    "message": "Bleu"
+  },
+  "pink": {
+    "message": "Rose"
+  },
+  "yellow": {
+    "message": "Jaune"
+  },
+  "green": {
+    "message": "Vert"
+  },
+  "orange": {
+    "message": "Orange"
+  },
+  "sky": {
+    "message": "Bleu clair"
+  },
+  "violet": {
+    "message": "Violet"
+  },
+  "mint": {
+    "message": "Menthe"
+  },
+  "graphite": {
+    "message": "Graphite"
+  },
+  "credit": {
+    "message": "Boîtes · Fait avec ❤️ par enotcode"
+  }
+}

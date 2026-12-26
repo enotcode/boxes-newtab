@@ -1,0 +1,166 @@
+{
+  "locale": {
+    "message": "ru"
+  },
+  "extName": {
+    "message": "Коробки"
+  },
+  "extDescription": {
+    "message": "Новая вкладка с цветными коробками для сайтов на каждый день."
+  },
+  "newTab": {
+    "message": "Новая вкладка"
+  },
+  "search": {
+    "message": "Найти сайт или тег"
+  },
+  "customize": {
+    "message": "Настроить"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "tags": {
+    "message": "Теги"
+  },
+  "all": {
+    "message": "Все"
+  },
+  "editHint": {
+    "message": "Нажми на карточку, чтобы изменить её. Карточки и коробки можно перетаскивать."
+  },
+  "exportFile": {
+    "message": "Сохранить копию в файл"
+  },
+  "importFile": {
+    "message": "Загрузить из файла"
+  },
+  "address": {
+    "message": "Адрес"
+  },
+  "name": {
+    "message": "Название"
+  },
+  "optional": {
+    "message": "Можно не заполнять"
+  },
+  "tagsField": {
+    "message": "Теги через запятую"
+  },
+  "box": {
+    "message": "Коробка"
+  },
+  "key": {
+    "message": "Клавиша"
+  },
+  "pressKey": {
+    "message": "Нажми"
+  },
+  "wideCard": {
+    "message": "Широкая карточка"
+  },
+  "delete": {
+    "message": "Удалить"
+  },
+  "cancel": {
+    "message": "Отмена"
+  },
+  "save": {
+    "message": "Сохранить"
+  },
+  "label": {
+    "message": "Подпись"
+  },
+  "color": {
+    "message": "Цвет"
+  },
+  "cardsPerRow": {
+    "message": "Карточек в ряд"
+  },
+  "undo": {
+    "message": "Вернуть"
+  },
+  "emptyTitle": {
+    "message": "Здесь пока нет коробок"
+  },
+  "emptyText": {
+    "message": "Создай первую и положи в неё сайты, которые открываешь каждый день."
+  },
+  "createBox": {
+    "message": "Создать коробку"
+  },
+  "newBox": {
+    "message": "Новая коробка"
+  },
+  "editBox": {
+    "message": "Изменить коробку"
+  },
+  "addSite": {
+    "message": "Добавить сайт"
+  },
+  "editSite": {
+    "message": "Изменить сайт"
+  },
+  "nothingFound": {
+    "message": "Ничего не нашлось"
+  },
+  "unlabeledBox": {
+    "message": "Без подписи, №$NUMBER$ ($COLOR$)",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Нужен адрес сайта, например github.com"
+  },
+  "siteDeleted": {
+    "message": "Сайт удалён"
+  },
+  "boxDeleted": {
+    "message": "Коробка удалена"
+  },
+  "boxesLoaded": {
+    "message": "Коробки загружены из файла"
+  },
+  "badFile": {
+    "message": "В этом файле нет коробок. Выбери файл, сохранённый на этой странице"
+  },
+  "saveFailed": {
+    "message": "Не удалось сохранить изменения"
+  },
+  "blue": {
+    "message": "Синий"
+  },
+  "pink": {
+    "message": "Розовый"
+  },
+  "yellow": {
+    "message": "Жёлтый"
+  },
+  "green": {
+    "message": "Зелёный"
+  },
+  "orange": {
+    "message": "Оранжевый"
+  },
+  "sky": {
+    "message": "Голубой"
+  },
+  "violet": {
+    "message": "Фиолетовый"
+  },
+  "mint": {
+    "message": "Мятный"
+  },
+  "graphite": {
+    "message": "Графитовый"
+  },
+  "credit": {
+    "message": "Коробки с ❤️ от enotcode"
+  }
+}

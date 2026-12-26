@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title data-i18n="newTab"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="date"></h1>
+  <label class="search"><input id="search" type="search" data-i18n-placeholder="search" data-i18n-aria-label="search" autocomplete="off"><kbd>/</kbd></label>
+  <button id="edit" class="btn" type="button" aria-pressed="false"></button>
+</header>
+<nav id="tags" data-i18n-aria-label="tags"></nav>
+<main id="boxes"></main>
+<section id="tools" hidden>
+  <p data-i18n="editHint"></p>
+  <button id="export" class="btn" type="button" data-i18n="exportFile"></button>
+  <button id="import" class="btn" type="button" data-i18n="importFile"></button>
+  <input id="file" type="file" accept="application/json,.json" hidden>
+</section>
+<footer data-i18n="credit"></footer>
+
+<dialog id="linkDialog" aria-labelledby="linkTitle">
+  <form novalidate>
+    <h2 id="linkTitle"></h2>
+    <label><span data-i18n="address"></span><input name="url" placeholder="github.com" autocomplete="off" spellcheck="false"></label>
+    <p class="error" role="alert"></p>
+    <label><span data-i18n="name"></span><input name="name" data-i18n-placeholder="optional" autocomplete="off"></label>
+    <label><span data-i18n="tagsField"></span><input name="tags" data-i18n-placeholder="optional" autocomplete="off"></label>
+    <div class="row">
+      <label><span data-i18n="box"></span><select name="box"></select></label>
+      <label><span data-i18n="key"></span><input name="key" data-i18n-placeholder="pressKey" autocomplete="off" readonly></label>
+    </div>
+    <label class="check"><input name="big" type="checkbox"><span data-i18n="wideCard"></span></label>
+    <div class="actions">
+      <button type="button" class="btn danger" data-act="delete" data-i18n="delete"></button>
+      <button type="button" class="btn" data-act="cancel" data-i18n="cancel"></button>
+      <button type="submit" class="btn primary" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="boxDialog" aria-labelledby="boxTitle">
+  <form novalidate>
+    <h2 id="boxTitle"></h2>
+    <label><span data-i18n="label"></span><input name="name" data-i18n-placeholder="optional" autocomplete="off"></label>
+    <fieldset><legend data-i18n="color"></legend><div id="colors"></div></fieldset>
+    <label><span data-i18n="cardsPerRow"></span><select name="cols"><option>1<option>2<option>3<option>4<option>5<option>6<option>7<option>8</select></label>
+    <div class="actions">
+      <button type="button" class="btn danger" data-act="delete" data-i18n="delete"></button>
+      <button type="button" class="btn" data-act="cancel" data-i18n="cancel"></button>
+      <button type="submit" class="btn primary" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button type="button" data-i18n="undo"></button></div>
+<script src="newtab.js"></script>
+</body>
+</html>
