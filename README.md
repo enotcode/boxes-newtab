@@ -12,15 +12,16 @@ A Chrome new tab page with colorful boxes for the sites you open every day. Not 
 - One-key shortcuts that open sites in a new tab, assigned automatically and easy to change
 - Search by name, address or tag (press `/`)
 - Light and dark themes that follow the system
+- Sync between computers through your Google account in Chrome
 - Backup to a file and restore from it
-- No accounts, no tracking, no dependencies, no build step
+- No separate account, no tracking, no dependencies, no build step
 
 ## Install
 
-1. Download or clone this repository.
+1. Download `boxes-newtab-<version>.zip` from the Releases page and unzip it, or clone this repository.
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode** in the top right corner.
-4. Click **Load unpacked** and select the repository folder.
+4. Click **Load unpacked** and select the unzipped folder or the repository folder.
 5. Open a new tab. If Chrome asks whether to keep the changed page, confirm it.
 
 Keep the folder in place: Chrome loads the extension directly from it. After changing the code, click the reload icon on the extension's card in `chrome://extensions`.
@@ -35,6 +36,15 @@ Every new site gets the next free key: `1`–`9`, `0`, then letters. To change i
 
 Chrome puts the cursor in the address bar when a new tab opens, so click the page once before using keyboard shortcuts.
 
+## Sync between computers
+
+1. Install Boxes on each computer.
+2. Sign in to Chrome with the same Google account and turn on sync for extensions.
+
+Boxes then appear on the other computers by themselves, though Chrome may take a while to deliver them. Chrome syncs the boxes but not the extension itself, so install and update it on each computer separately.
+
+If the same box is changed on two computers at once, the last change wins. Chrome allows about 100 KB in total and 8 KB per box, which is roughly 50 sites in one box.
+
 ## Languages
 
 English, French, German, Portuguese (Brazil), Russian and Spanish. The language follows Chrome's own language, with English as the fallback.
@@ -43,10 +53,14 @@ To add a translation, copy `_locales/en/messages.json` to `_locales/<locale>/mes
 
 ## Data and permissions
 
-Boxes are stored locally in Chrome and are removed together with the extension. To keep a copy, use **Customize** → **Save a copy to a file**.
+Boxes are kept in Chrome's synced storage: on your computer and, if sync is on, in your Google account. The extension sends them nowhere else. To keep a copy, use **Customize** → **Save a copy to a file**.
 
 - `storage` keeps your boxes
 - `favicon` shows the site icons Chrome already has
+
+## Packaging
+
+Run `./build.sh` to pack the extension into `dist/boxes-newtab-<version>.zip`. The `key` in `manifest.json` keeps the extension ID the same on every computer, which sync relies on, so do not change it.
 
 ## License
 

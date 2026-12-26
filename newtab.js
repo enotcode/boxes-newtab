@@ -13,7 +13,6 @@ const $ = (id) => document.getElementById(id);
 const linkDialog = $('linkDialog'), boxDialog = $('boxDialog');
 const linkForm = linkDialog.querySelector('form'), boxForm = boxDialog.querySelector('form');
 
-const TAB = crypto.randomUUID(); // tells this tab's own saves from other tabs' saves
 let boxes = [];
 let editing = false, tag = '', drag = null;
 let linkCtx = null, boxCtx = null; // id being edited in each dialog, null when adding
@@ -68,16 +67,60 @@ function nextKey() {
   const used = new Set(boxes.flatMap((b) => b.links.map((l) => l.key)));
   return KEYS.find((k) => !used.has(k)) ?? '';
 }
-// Data saved before automatic shortcuts has no autoKeys mark: give keys to the sites that lack them
+// Files saved before automatic shortcuts have no autoKeys mark: give keys to the sites that lack them
 function load(data) {
-  boxes = clean(data?.boxes);
-  if (data?.autoKeys) return;
+  boxes = clean(data.boxes);
+  if (data.autoKeys) return;
   for (const b of boxes) for (const l of b.links) l.key ||= nextKey();
 }
+
+// ---------- synced storage ----------
+// Each box is a separate item because Chrome limits the size of one synced item to 8 KB.
+// Only changed items are written, so edits to different boxes on two computers do not overwrite each other.
+const BOX = 'box:';
+const pack = () => new Map([
+  ['order', JSON.stringify(boxes.map((b) => b.id))],
+  ...boxes.map((b) => [BOX + b.id, JSON.stringify(b)]),
+]);
+const same = (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
+let saved = pack(); // what the storage holds, as far as this tab knows
+let queue = Promise.resolve(); // reads and writes run one at a time
+
 function save() {
   render();
-  chrome.storage.local.set({ data: { by: TAB, autoKeys: true, boxes } }).catch(() => toast(t('saveFailed')));
+  queue = queue.then(write).catch(() => toast(t('saveFailed')));
 }
+async function write() {
+  const next = pack();
+  const changed = [...next].filter(([k, v]) => saved.get(k) !== v);
+  const removed = [...saved.keys()].filter((k) => !next.has(k));
+  if (changed.length) await chrome.storage.sync.set(Object.fromEntries(changed.map(([k, v]) => [k, JSON.parse(v)])));
+  if (removed.length) await chrome.storage.sync.remove(removed);
+  saved = next;
+}
+// Version 1.0.0 kept everything in local storage: copy it once, leaving the original in place
+async function migrate() {
+  const [{ order }, { data }] = await Promise.all([chrome.storage.sync.get('order'), chrome.storage.local.get('data')]);
+  if (order || !data) return;
+  load(data);
+  await write();
+}
+async function refresh() {
+  const items = await chrome.storage.sync.get(null);
+  // Edits made here are not saved yet: keep them, saving them triggers another refresh
+  if (!same(pack(), saved)) return;
+  const order = Array.isArray(items.order) ? items.order : [];
+  // A box missing from the order was added on another computer at the same time: show it last
+  const rank = (b) => (order.includes(b.id) ? order.indexOf(b.id) : order.length);
+  const before = boxes;
+  boxes = clean(Object.keys(items).filter((k) => k.startsWith(BOX)).sort().map((k) => items[k]))
+    .sort((a, b) => rank(a) - rank(b));
+  const next = pack();
+  if (same(next, saved)) { boxes = before; return; }
+  saved = next;
+  render();
+}
+
 const findBox = (id) => boxes.find((b) => b.id === id);
 function takeLink(id) {
   for (const b of boxes) {
@@ -376,13 +419,10 @@ document.addEventListener('keydown', (e) => {
   const link = key && boxes.flatMap((b) => b.links).find((l) => l.key === key);
   if (link) window.open(link.url, '_blank', 'noopener');
 });
-// Another open tab changed the boxes
+// Another tab or another computer changed the boxes
 chrome.storage.onChanged.addListener((changes, area) => {
-  const data = changes.data?.newValue;
-  if (area !== 'local' || !data || data.by === TAB) return;
-  load(data);
-  render();
+  if (area === 'sync') queue = queue.then(refresh).catch(console.error);
 });
 const today = new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 $('date').textContent = today[0].toLocaleUpperCase(locale) + today.slice(1);
-chrome.storage.local.get('data').then(({ data }) => { load(data); render(); });
+queue = queue.then(migrate).catch(() => toast(t('saveFailed'))).then(refresh).catch(console.error).then(render);
