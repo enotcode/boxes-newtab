@@ -397,8 +397,13 @@ function openLink(boxId, linkId = null) {
   linkDialog.showModal();
   f.url.focus();
 }
-// Use the typed Latin letter or digit; on other layouts (Cyrillic, AZERTY digits) fall back to the physical key
-const keyOf = (e) => (/^[a-z\d]$/i.test(e.key) ? e.key.toUpperCase() : /^(?:Key|Digit)(.)$/.exec(e.code)?.[1] ?? '');
+// Use the typed Latin letter or digit; for other letters use their physical key.
+// Punctuation and named keys must never become shortcuts through their position.
+const keyOf = (e) => {
+  if (/^[a-z\d]$/i.test(e.key)) return e.key.toUpperCase();
+  if (/^\p{L}$/u.test(e.key)) return /^(?:Key([A-Z])|Digit([0-9]))$/.exec(e.code)?.slice(1).find(Boolean) ?? '';
+  return '';
+};
 linkForm.elements.key.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Backspace' || e.key === 'Delete') e.target.value = '';
@@ -500,7 +505,7 @@ $('search').addEventListener('keydown', (e) => {
 document.addEventListener('keydown', (e) => {
   if (editing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target.closest?.('input,select,dialog')) return;
-  if (e.key === '/' || e.code === 'Slash') { e.preventDefault(); $('search').focus(); return; }
+  if (e.key === '/') { e.preventDefault(); $('search').focus(); return; }
   const key = keyOf(e);
   const shortcuts = shortcutKeys();
   const link = key && boxes.flatMap((b) => b.links).find((l) => shortcuts.get(l.id) === key);

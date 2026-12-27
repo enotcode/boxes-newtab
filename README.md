@@ -39,6 +39,7 @@ Every new site gets the next free key: `1`–`9`, `0`, then letters. To change i
 If sites added on different computers have the same key, Boxes assigns a free key to each conflicting site in a consistent order. A resolved key can change as additional conflicts sync. If all keys are taken, remaining sites have no shortcut.
 
 Chrome puts the cursor in the address bar when a new tab opens, so click the page once before using keyboard shortcuts.
+On layouts where digit keys type punctuation without Shift, press Shift to use the digit shortcut. Other letters can use their physical key position; punctuation does not trigger shortcuts.
 
 ## Sync between computers
 
