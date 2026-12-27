@@ -18,7 +18,7 @@ function device(initial = {}) {
   const context = vm.createContext({
     chrome: { storage: { sync, local: { get: async () => ({}) } } },
     crypto: require('node:crypto').webcrypto, URL, structuredClone,
-    COLORS: { blue: [] }, boxes: [], render() {}, toast() {}, t: (x) => x,
+    COLORS: { blue: [] }, boxes: [], render() {}, toast() {}, cancelUndo() {}, t: (x) => x,
   });
   vm.runInContext(storage + '\nthis.api = { migrate, refresh, write, load, getBoxes: () => boxes, setBoxes: value => { boxes = value; } };', context);
   return { ...context.api, items, changes };

@@ -89,6 +89,7 @@ let saved = pack(); // what the storage holds, as far as this tab knows
 let queue = Promise.resolve(); // reads and writes run one at a time
 
 function save() {
+  cancelUndo();
   render();
   queue = queue.then(write).catch(() => toast(t('saveFailed')));
 }
@@ -131,6 +132,7 @@ async function refresh() {
   boxes = clean(groups).sort((a, b) => rank(a) - rank(b));
   const next = pack();
   if (same(next, saved)) { boxes = before; return; }
+  cancelUndo();
   saved = next;
   render();
 }
@@ -154,12 +156,26 @@ function toast(text, before = null) {
   $('toast').querySelector('button').hidden = !before;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+  toastTimer = setTimeout(() => { undoState = null; $('toast').hidden = true; }, 7000);
+}
+function cancelUndo() {
+  if (!undoState) return;
+  undoState = null;
+  clearTimeout(toastTimer);
+  $('toast').hidden = true;
 }
 $('toast').querySelector('button').onclick = () => {
-  boxes = undoState;
-  $('toast').hidden = true;
-  save();
+  if (!undoState) return;
+  const snapshot = undoState;
+  // Process pending writes and check storage before applying a whole-state snapshot.
+  queue = queue.then(async () => {
+    await refresh();
+    if (undoState !== snapshot) return;
+    boxes = snapshot;
+    cancelUndo();
+    render();
+    await write();
+  }).catch(() => toast(t('saveFailed')));
 };
 
 // ---------- icons ----------
