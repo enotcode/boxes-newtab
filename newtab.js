@@ -31,11 +31,34 @@ const locale = uiLanguage.split('-')[0] === t('locale').split('-')[0] ? uiLangua
 document.documentElement.lang = t('locale');
 
 // ---------- data ----------
+function isLocalHost(hostname) {
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+  if (host === 'localhost' || host.endsWith('.localhost')) return true;
+  if (host.startsWith('[') && host.endsWith(']')) {
+    const address = host.slice(1, -1);
+    // URL normalizes mapped IPv4 addresses to two hexadecimal groups.
+    const mapped = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(address);
+    if (mapped) {
+      const high = parseInt(mapped[1], 16), low = parseInt(mapped[2], 16);
+      return isLocalHost([high >> 8, high & 255, low >> 8, low & 255].join('.'));
+    }
+    const first = parseInt(address.split(':')[0], 16);
+    return address === '::1' || address === '::' ||
+      (first >= 0xfc00 && first <= 0xfdff) || (first >= 0xfe80 && first <= 0xfebf);
+  }
+  const parts = host.split('.');
+  if (parts.length !== 4 || !parts.every((part) => /^\d+$/.test(part))) return false;
+  const [a, b] = parts.map(Number);
+  return a === 10 || a === 127 || (a === 0 && parts.every((part) => Number(part) === 0)) ||
+    (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
+}
 function parseUrl(text) {
   const s = String(text ?? '').trim();
   if (!s) return null;
   try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : 'https://' + s);
+    const explicit = /^[a-z][a-z\d+.-]*:\/\//i.test(s);
+    const protocol = !explicit && isLocalHost(new URL('http://' + s).hostname) ? 'http://' : 'https://';
+    const url = new URL(explicit ? s : protocol + s);
     return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
   } catch { return null; }
 }

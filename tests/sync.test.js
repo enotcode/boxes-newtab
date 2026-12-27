@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('newtab.js', 'utf8');
-const data = source.slice(source.indexOf('function parseUrl'), source.indexOf('// ---------- icons ----------'));
+const data = source.slice(source.indexOf('function isLocalHost'), source.indexOf('// ---------- icons ----------'));
 const storage = data.slice(0, data.indexOf('function withUndo'));
 const copy = (value) => structuredClone(value);
 function device(initial = {}) {

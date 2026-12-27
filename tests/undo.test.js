@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('newtab.js', 'utf8');
-const code = source.slice(source.indexOf('function parseUrl'), source.indexOf('// ---------- icons ----------'));
+const code = source.slice(source.indexOf('function isLocalHost'), source.indexOf('// ---------- icons ----------'));
 const copy = structuredClone;
 const link = (id) => ({ id, url: `https://${id}.example/`, name: id, tags: [], key: '', big: false });
 const box = (links) => ({ id: 'a', name: 'a', color: 'blue', cols: 3, links });
