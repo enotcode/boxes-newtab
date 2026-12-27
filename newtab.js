@@ -268,6 +268,42 @@ function matches(link) {
   return (!tag || link.tags.includes(tag)) &&
     (!q || [link.name, link.url, ...link.tags].some((s) => s.toLowerCase().includes(q)));
 }
+// Grid rows are small height units, allowing later boxes to fill gaps above them.
+let layoutFrame = 0;
+const layoutObserver = new ResizeObserver(() => scheduleLayout());
+function scheduleLayout() {
+  if (layoutFrame) return;
+  layoutFrame = requestAnimationFrame(() => {
+    layoutFrame = 0;
+    layoutBoxes();
+  });
+}
+function layoutBoxes() {
+  const main = $('boxes');
+  if (main.classList.contains('empty-state')) return;
+  const width = main.clientWidth, gap = 16;
+  const count = Math.max(1, Math.floor((width + gap) / (118 + gap)));
+  const track = (width - (count - 1) * gap) / count;
+  const columns = String(count);
+  if (main.style.getPropertyValue('--grid-columns') !== columns) main.style.setProperty('--grid-columns', columns);
+  for (const node of main.children) {
+    const requested = node.classList.contains('box') ? Number(node.style.getPropertyValue('--cols')) : 2;
+    // A single column needs room for the card plus the box padding.
+    const span = Math.min(count, requested === 1 && count > 1 && track < 136 ? 2 : requested);
+    const column = `span ${span}`;
+    if (node.style.gridColumnEnd !== column) node.style.gridColumnEnd = column;
+  }
+  for (const node of main.children) {
+    const row = `span ${Math.ceil((node.getBoundingClientRect().height + gap) / 8)}`;
+    if (node.style.gridRowEnd !== row) node.style.gridRowEnd = row;
+  }
+}
+function watchLayout(main) {
+  layoutObserver.disconnect();
+  layoutObserver.observe(main);
+  for (const node of main.children) if (!node.classList.contains('empty')) layoutObserver.observe(node);
+  layoutBoxes();
+}
 function render() {
   document.body.classList.toggle('editing', editing);
   $('edit').textContent = editing ? t('done') : t('customize');
@@ -285,10 +321,12 @@ function render() {
 
   const main = $('boxes');
   if (!boxes.length && !editing) {
+    main.classList.add('empty-state');
     main.replaceChildren(el('div', { className: 'empty' },
       el('h2', { textContent: t('emptyTitle') }),
       el('p', { textContent: t('emptyText') }),
       el('button', { type: 'button', className: 'btn primary', textContent: t('createBox'), onclick: () => openBox() })));
+    watchLayout(main);
     return;
   }
   const filtering = !editing && (tag || $('search').value.trim());
@@ -296,7 +334,9 @@ function render() {
   const nodes = boxes.filter((b) => !filtering || b.links.some(matches)).map((b) => renderBox(b, filtering, shortcuts));
   if (editing) nodes.push(el('button', { type: 'button', className: 'newbox', textContent: t('newBox'), onclick: () => openBox() }));
   else if (!nodes.length) nodes.push(el('div', { className: 'empty' }, el('h2', { textContent: t('nothingFound') })));
+  main.classList.toggle('empty-state', nodes[0]?.classList.contains('empty') ?? false);
   main.replaceChildren(...nodes);
+  watchLayout(main);
 }
 function renderBox(box, filtering, shortcuts) {
   const node = el('section', { className: 'box' });
