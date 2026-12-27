@@ -75,12 +75,14 @@ function load(data) {
 }
 
 // ---------- synced storage ----------
-// Each box is a separate item because Chrome limits the size of one synced item to 8 KB.
-// Only changed items are written, so edits to different boxes on two computers do not overwrite each other.
-const BOX = 'box:';
+// A site's contents and its box are stored together. Moving it changes one item,
+// so concurrent changes to either box cannot duplicate or lose that site.
+const BOX = 'group:', SITE = 'site:', FORMAT = 'format';
 const pack = () => new Map([
   ['order', JSON.stringify(boxes.map((b) => b.id))],
-  ...boxes.map((b) => [BOX + b.id, JSON.stringify(b)]),
+  ...boxes.map(({ links, ...box }) => [BOX + box.id, JSON.stringify(box)]),
+  ...boxes.flatMap((box) => box.links.map((link, position) =>
+    [SITE + link.id, JSON.stringify({ boxId: box.id, position, link })])),
 ]);
 const same = (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
 let saved = pack(); // what the storage holds, as far as this tab knows
@@ -98,12 +100,20 @@ async function write() {
   if (removed.length) await chrome.storage.sync.remove(removed);
   saved = next;
 }
-// Version 1.0.0 kept everything in local storage: copy it once, leaving the original in place
+// Copy the old format before removing it. If the copy fails, the original remains.
 async function migrate() {
-  const [{ order }, { data }] = await Promise.all([chrome.storage.sync.get('order'), chrome.storage.local.get('data')]);
-  if (order || !data) return;
-  load(data);
-  await write();
+  const [items, { data }] = await Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get('data')]);
+  if (items[FORMAT] === 2) return;
+  const oldKeys = Object.keys(items).filter((k) => k.startsWith('box:'));
+  if (oldKeys.length || Array.isArray(items.order)) {
+    const order = Array.isArray(items.order) ? items.order : [];
+    const rank = (b) => (order.includes(b.id) ? order.indexOf(b.id) : order.length);
+    boxes = clean(oldKeys.sort().map((k) => items[k])).sort((a, b) => rank(a) - rank(b));
+  } else if (data) load(data);
+  const next = pack();
+  await chrome.storage.sync.set({ ...Object.fromEntries([...next].map(([k, v]) => [k, JSON.parse(v)])), [FORMAT]: 2 });
+  saved = next;
+  if (oldKeys.length) await chrome.storage.sync.remove(oldKeys);
 }
 async function refresh() {
   const items = await chrome.storage.sync.get(null);
@@ -113,8 +123,12 @@ async function refresh() {
   // A box missing from the order was added on another computer at the same time: show it last
   const rank = (b) => (order.includes(b.id) ? order.indexOf(b.id) : order.length);
   const before = boxes;
-  boxes = clean(Object.keys(items).filter((k) => k.startsWith(BOX)).sort().map((k) => items[k]))
-    .sort((a, b) => rank(a) - rank(b));
+  const groups = Object.keys(items).filter((k) => k.startsWith(BOX)).sort().map((k) => ({ ...items[k], links: [] }));
+  const byId = new Map(groups.map((b) => [b.id, b]));
+  const sites = Object.keys(items).filter((k) => k.startsWith(SITE)).sort().map((k) => items[k]);
+  sites.sort((a, b) => (Number(a?.position) || 0) - (Number(b?.position) || 0));
+  for (const site of sites) if (site?.link && byId.has(site.boxId)) byId.get(site.boxId).links.push(site.link);
+  boxes = clean(groups).sort((a, b) => rank(a) - rank(b));
   const next = pack();
   if (same(next, saved)) { boxes = before; return; }
   saved = next;

@@ -43,7 +43,9 @@ Chrome puts the cursor in the address bar when a new tab opens, so click the pag
 
 Boxes then appear on the other computers by themselves, though Chrome may take a while to deliver them. Chrome syncs the boxes but not the extension itself, so install and update it on each computer separately.
 
-If the same box is changed on two computers at once, the last change wins. Chrome allows about 100 KB in total and 8 KB per box, which is roughly 50 sites in one box.
+Each site is synced separately, including the box it belongs to. If the same site or box is changed on two computers at once, the last change to that item wins. Chrome allows about 100 KB in total, 8 KB per item, and 512 items; each site and box uses one item. Chrome may also temporarily reject very frequent changes.
+
+Update Boxes on all computers before editing on them. Older versions use a different storage format and their changes will not be reflected in the new format. Save a JSON backup before updating; if needed, restore it with **Customize** → **Load from a file**.
 
 ## Languages
 
