@@ -32,7 +32,7 @@ Requires Chrome 120 or later.
 
 Click **Customize** to add boxes and sites, edit them, or drag them around.
 
-When an address has no protocol, Boxes uses HTTP for localhost and local IP addresses, and HTTPS for other hosts. Enter `http://` or `https://` explicitly to choose a protocol yourself.
+Boxes accepts HTTP and HTTPS addresses. When an address has no protocol, it uses HTTP for localhost and local IP addresses, and HTTPS for other hosts. Enter `http://` or `https://` explicitly to choose a protocol yourself.
 
 Every new site gets the next free key: `1`–`9`, `0`, then letters. To change it, edit the site and press another key in the **Key** field, or press Backspace there to remove it.
 

@@ -54,9 +54,14 @@ function isLocalHost(hostname) {
 }
 function parseUrl(text) {
   const s = String(text ?? '').trim();
-  if (!s) return null;
+  if (!s || /[\x00-\x1f\x7f]/.test(s)) return null;
   try {
     const explicit = /^[a-z][a-z\d+.-]*:\/\//i.test(s);
+    // Without ://, a colon may introduce a scheme or a numeric port.
+    if (!explicit && /^[a-z][a-z\d+.-]*:/i.test(s)) {
+      if (/^(?:mailto|tel|sms|data|javascript|file|blob|ftp|ws|wss):/i.test(s) ||
+          !/^[^/?#:@]+:\d+(?:[/?#]|$)/.test(s)) return null;
+    }
     const protocol = !explicit && isLocalHost(new URL('http://' + s).hostname) ? 'http://' : 'https://';
     const url = new URL(explicit ? s : protocol + s);
     return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
