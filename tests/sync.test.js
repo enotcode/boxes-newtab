@@ -12,12 +12,17 @@ function device(initial = {}) {
   const items = copy(initial), changes = [];
   const sync = {
     get: async () => copy(items),
-    set: async (entries) => { for (const [key, value] of Object.entries(entries)) { items[key] = copy(value); changes.push([key, copy(value)]); } },
+    set: async (entries) => {
+      for (const [key, value] of Object.entries(entries)) {
+        if (Buffer.byteLength(key) + Buffer.byteLength(JSON.stringify(value)) > 8192) throw new Error('QUOTA_BYTES_PER_ITEM');
+      }
+      for (const [key, value] of Object.entries(entries)) { items[key] = copy(value); changes.push([key, copy(value)]); }
+    },
     remove: async (keys) => { for (const key of keys) { delete items[key]; changes.push([key]); } },
   };
   const context = vm.createContext({
     chrome: { storage: { sync, local: { get: async () => ({}) } } },
-    crypto: require('node:crypto').webcrypto, URL, structuredClone,
+    crypto: require('node:crypto').webcrypto, URL, TextEncoder, structuredClone,
     COLORS: { blue: [] }, boxes: [], render() {}, toast() {}, cancelUndo() {}, t: (x) => x,
   });
   vm.runInContext(storage + '\nthis.api = { migrate, refresh, write, load, getBoxes: () => boxes, setBoxes: value => { boxes = value; } };', context);
@@ -66,5 +71,26 @@ function deliver(from, to) {
   const reopened = device(restored.items);
   await reopened.migrate(); await reopened.refresh();
   assert.equal(reopened.getBoxes()[0].links[0].id, 'x');
-  console.log('sync migration, concurrent moves and JSON restore passed');
+
+  const large = device();
+  await large.migrate();
+  const many = Array.from({ length: 110 }, (_, i) => link('site' + i));
+  assert.ok(Buffer.byteLength(JSON.stringify(box('a', many))) > 8192);
+  large.setBoxes([box('a', many), box('b')]);
+  await large.write();
+  assert.equal(Object.keys(large.items).filter((key) => key.startsWith('site:')).length, 110);
+  large.getBoxes()[0].links[0].name = '🐈'.repeat(3000);
+  large.getBoxes()[1].name = 'saved despite oversized site';
+  large.getBoxes()[0].links.pop();
+  await assert.rejects(large.write(), (error) => error.itemTooLarge === true);
+  assert.equal(large.items['group:b'].name, 'saved despite oversized site');
+  assert.equal(large.items['site:site0'].link.name, 'site0');
+  assert.equal(large.items['site:site109'], undefined);
+  large.getBoxes()[1].name = 'saved on a later edit';
+  await assert.rejects(large.write(), (error) => error.itemTooLarge === true);
+  assert.equal(large.items['group:b'].name, 'saved on a later edit');
+  large.getBoxes()[0].links[0].name = 'shortened';
+  await large.write();
+  assert.equal(large.items['site:site0'].link.name, 'shortened');
+  console.log('sync migration, concurrent moves, JSON restore and size limits passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

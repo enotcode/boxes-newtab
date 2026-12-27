@@ -130,6 +130,9 @@
   "badFile": {
     "message": "Este archivo no contiene cajas. Elige uno guardado desde esta página"
   },
+  "itemTooLarge": {
+    "message": "Un sitio, una caja o el orden de las cajas es demasiado grande para sincronizarse. Acorta el texto o reduce el número de cajas. Los demás cambios se guardaron."
+  },
   "saveFailed": {
     "message": "No se pudieron guardar los cambios"
   },

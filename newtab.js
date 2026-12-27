@@ -91,15 +91,29 @@ let queue = Promise.resolve(); // reads and writes run one at a time
 function save() {
   cancelUndo();
   render();
-  queue = queue.then(write).catch(() => toast(t('saveFailed')));
+  queue = queue.then(write).catch(showSaveError);
 }
+const showSaveError = (error) => toast(t(error?.itemTooLarge ? 'itemTooLarge' : 'saveFailed'));
 async function write() {
   const next = pack();
   const changed = [...next].filter(([k, v]) => saved.get(k) !== v);
   const removed = [...saved.keys()].filter((k) => !next.has(k));
-  if (changed.length) await chrome.storage.sync.set(Object.fromEntries(changed.map(([k, v]) => [k, JSON.parse(v)])));
-  if (removed.length) await chrome.storage.sync.remove(removed);
-  saved = next;
+  // Chrome counts UTF-8 bytes of both the key and its JSON value per item.
+  const encoder = new TextEncoder();
+  const valid = changed.filter(([k, v]) => encoder.encode(k).length + encoder.encode(v).length <= 8192);
+  if (valid.length) {
+    await chrome.storage.sync.set(Object.fromEntries(valid.map(([k, v]) => [k, JSON.parse(v)])));
+    for (const [k, v] of valid) saved.set(k, v);
+  }
+  if (removed.length) {
+    await chrome.storage.sync.remove(removed);
+    for (const k of removed) saved.delete(k);
+  }
+  if (valid.length !== changed.length) {
+    const error = new Error('Sync item exceeds the per-item limit');
+    error.itemTooLarge = true;
+    throw error;
+  }
 }
 // Copy the old format before removing it. If the copy fails, the original remains.
 async function migrate() {
@@ -175,7 +189,7 @@ $('toast').querySelector('button').onclick = () => {
     cancelUndo();
     render();
     await write();
-  }).catch(() => toast(t('saveFailed')));
+  }).catch(showSaveError);
 };
 
 // ---------- icons ----------

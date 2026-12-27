@@ -130,6 +130,9 @@
   "badFile": {
     "message": "This file has no boxes in it. Choose a file saved from this page"
   },
+  "itemTooLarge": {
+    "message": "A site, box, or box order is too large to sync. Shorten its text or reduce the number of boxes. Other changes were saved."
+  },
   "saveFailed": {
     "message": "Could not save your changes"
   },

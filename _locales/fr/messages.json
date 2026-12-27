@@ -130,6 +130,9 @@
   "badFile": {
     "message": "Ce fichier ne contient aucune boîte. Choisis un fichier enregistré depuis cette page"
   },
+  "itemTooLarge": {
+    "message": "Un site, une boîte ou l’ordre des boîtes est trop volumineux pour être synchronisé. Raccourcissez le texte ou réduisez le nombre de boîtes. Les autres modifications ont été enregistrées."
+  },
   "saveFailed": {
     "message": "Impossible d’enregistrer les modifications"
   },

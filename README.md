@@ -45,6 +45,8 @@ Boxes then appear on the other computers by themselves, though Chrome may take a
 
 Each site is synced separately, including the box it belongs to. If the same site or box is changed on two computers at once, the last change to that item wins. Chrome allows about 100 KB in total, 8 KB per item, and 512 items; each site and box uses one item. Chrome may also temporarily reject very frequent changes.
 
+If a site, box, or the box order exceeds the per-item limit, Boxes saves the other changes and shows a warning. Shorten the affected text or reduce the number of boxes to save the oversized item. The total storage and item-count limits can still prevent saving; keep a file backup if you reach them.
+
 Update Boxes on all computers before editing on them. Older versions use a different storage format and their changes will not be reflected in the new format. Save a JSON backup before updating; if needed, restore it with **Customize** → **Load from a file**.
 
 ## Languages

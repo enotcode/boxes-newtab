@@ -130,6 +130,9 @@
   "badFile": {
     "message": "Este arquivo não contém caixas. Escolha um arquivo salvo nesta página"
   },
+  "itemTooLarge": {
+    "message": "Um site, uma caixa ou a ordem das caixas é grande demais para sincronizar. Reduza o texto ou o número de caixas. As outras alterações foram salvas."
+  },
   "saveFailed": {
     "message": "Não foi possível salvar as alterações"
   },

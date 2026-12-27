@@ -19,7 +19,7 @@ async function device() {
   };
   const context = vm.createContext({
     chrome: { storage: { sync, local: { get: async () => ({}) } } },
-    crypto: require('node:crypto').webcrypto, URL, structuredClone,
+    crypto: require('node:crypto').webcrypto, URL, TextEncoder, structuredClone,
     COLORS: { blue: [] }, boxes: [], render() {}, t: (x) => x,
     $: () => toast, setTimeout: () => 1, clearTimeout() {},
   });
@@ -27,7 +27,7 @@ async function device() {
     this.api = { migrate, refresh, save, withUndo, load,
       getBoxes: () => boxes, setBoxes: value => { boxes = value; },
       settled: () => queue, undo: () => $('toast').querySelector('button').onclick() };`, context);
-  const d = { ...context.api, items, toast, button };
+  const d = { ...context.api, items, toast, button, span };
   await d.migrate();
   d.setBoxes([box([link('x')])]);
   d.save(); await d.settled();
@@ -72,6 +72,13 @@ async function device() {
     d.undo(); await d.settled();
     assert.equal(d.getBoxes()[0].links[0].id, 'x');
     assert.equal(d.items['site:y'], undefined);
+  }
+  {
+    const d = await device();
+    d.getBoxes()[0].links[0].name = '🐈'.repeat(3000);
+    d.save(); await d.settled();
+    assert.equal(d.span.textContent, 'itemTooLarge');
+    assert.equal(d.items['site:x'].link.name, 'x');
   }
   console.log('undo, subsequent edits, remote changes and import passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
