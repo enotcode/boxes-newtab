@@ -20,7 +20,7 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 nav button{border:0;border-radius:10px;padding:6px 13px;background:var(--soft);font-weight:600;cursor:pointer}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
-main{display:grid;grid-template-columns:repeat(var(--grid-columns,1),minmax(0,1fr));grid-auto-rows:8px;grid-auto-flow:row dense;column-gap:16px}
+main{display:grid;grid-template-columns:repeat(var(--grid-columns,1),minmax(0,1fr));grid-auto-rows:1px;column-gap:16px}
 main.empty-state{display:flex}
 .box{align-self:start;min-width:0;padding:16px;border-radius:24px;background:var(--c);color:var(--on);container-type:inline-size}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 4px 12px;min-height:26px}
@@ -39,6 +39,7 @@ main.empty-state{display:flex}
 .link.big{grid-column:span 2;flex-direction:row;gap:12px}
 .link.big span{font-size:17px}
 @container (width < 218px){.link.big{grid-column:auto}}
+.single .link.big{grid-column:auto}
 .add{background:none;color:var(--on);border:2px dashed color-mix(in srgb,var(--on) 55%,transparent);font-size:14px;font-weight:600}
 .newbox{align-self:start;width:100%;max-width:330px;height:130px;border:2px dashed var(--muted);border-radius:24px;background:none;font-weight:600;cursor:pointer}
 .editing .box,.editing .link:not(.add){cursor:grab}

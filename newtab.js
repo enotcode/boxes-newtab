@@ -268,7 +268,8 @@ function matches(link) {
   return (!tag || link.tags.includes(tag)) &&
     (!q || [link.name, link.url, ...link.tags].some((s) => s.toLowerCase().includes(q)));
 }
-// Grid rows are small height units, allowing later boxes to fill gaps above them.
+// Boxes fill rows strictly in order. Each one then moves straight up until it meets
+// the box above it, but never sideways or into an earlier row.
 let layoutFrame = 0;
 const layoutObserver = new ResizeObserver(() => scheduleLayout());
 function scheduleLayout() {
@@ -286,16 +287,49 @@ function layoutBoxes() {
   const track = (width - (count - 1) * gap) / count;
   const columns = String(count);
   if (main.style.getPropertyValue('--grid-columns') !== columns) main.style.setProperty('--grid-columns', columns);
+  const rows = [];
+  let used = count;
   for (const node of main.children) {
-    const requested = node.classList.contains('box') ? Number(node.style.getPropertyValue('--cols')) : 2;
+    const isBox = node.classList.contains('box');
+    const requested = isBox ? Number(node.style.getPropertyValue('--cols')) : 2;
     // A single column needs room for the card plus the box padding.
     const span = Math.min(count, requested === 1 && count > 1 && track < 136 ? 2 : requested);
-    const column = `span ${span}`;
-    if (node.style.gridColumnEnd !== column) node.style.gridColumnEnd = column;
+    if (used + span > count) { rows.push([]); used = 0; }
+    rows.at(-1).push({ node, span, max: isBox ? Math.floor(span * 1.5) : span });
+    used += span;
   }
-  for (const node of main.children) {
-    const row = `span ${Math.ceil((node.getBoundingClientRect().height + gap) / 8)}`;
-    if (node.style.gridRowEnd !== row) node.style.gridRowEnd = row;
+  // Widen boxes to close the space left at the end of every row but the last.
+  for (const row of rows.slice(0, -1)) {
+    let free = count - row.reduce((sum, item) => sum + item.span, 0);
+    while (free > 0) {
+      const growable = row.filter((item) => item.span < item.max);
+      if (!growable.length) break;
+      for (const item of growable.slice(0, free)) { item.span++; free--; }
+    }
+  }
+  const setStyle = (node, name, value) => { if (node.style[name] !== value) node.style[name] = value; };
+  for (const row of rows) {
+    let col = 0;
+    for (const item of row) {
+      item.col = col;
+      col += item.span;
+      setStyle(item.node, 'gridColumnStart', String(item.col + 1));
+      setStyle(item.node, 'gridColumnEnd', `span ${item.span}`);
+    }
+  }
+  // Heights depend on the widths above, so measure them only now. Grid rows are 1px.
+  for (const row of rows) for (const item of row) item.height = Math.ceil(item.node.getBoundingClientRect().height) + gap;
+  const bottoms = Array(count).fill(0);
+  let rowTop = 0;
+  for (const row of rows) {
+    for (const item of row) {
+      const top = Math.max(rowTop, ...bottoms.slice(item.col, item.col + item.span));
+      item.bottom = top + item.height;
+      bottoms.fill(item.bottom, item.col, item.col + item.span);
+      setStyle(item.node, 'gridRowStart', String(top + 1));
+      setStyle(item.node, 'gridRowEnd', `span ${item.height}`);
+    }
+    rowTop = Math.min(...row.map((item) => item.bottom));
   }
 }
 function watchLayout(main) {
@@ -339,7 +373,7 @@ function render() {
   watchLayout(main);
 }
 function renderBox(box, filtering, shortcuts) {
-  const node = el('section', { className: 'box' });
+  const node = el('section', { className: box.cols === 1 ? 'box single' : 'box' });
   node.style.setProperty('--c', COLORS[box.color][0]);
   node.style.setProperty('--on', COLORS[box.color][1]);
   node.style.setProperty('--cols', box.cols);
