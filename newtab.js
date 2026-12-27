@@ -84,10 +84,27 @@ function clean(data) {
     })),
   }));
 }
-// Shortcuts are handed out in this order; a site keeps its key until the user changes it
+// Shortcuts are handed out in this order.
 const KEYS = [...'1234567890QWERTYUIOPASDFGHJKLZXCVBNM'];
+// Resolve conflicting claims consistently without writing over concurrent site edits.
+function shortcutKeys() {
+  const links = boxes.flatMap((b) => b.links).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const used = new Set(links.map((l) => l.key).filter(Boolean));
+  const claimed = new Set(), result = new Map(), conflicts = [];
+  for (const link of links) {
+    if (!link.key) result.set(link.id, '');
+    else if (!claimed.has(link.key)) { claimed.add(link.key); result.set(link.id, link.key); }
+    else conflicts.push(link);
+  }
+  for (const link of conflicts) {
+    const key = KEYS.find((k) => !used.has(k)) ?? '';
+    result.set(link.id, key);
+    if (key) used.add(key);
+  }
+  return result;
+}
 function nextKey() {
-  const used = new Set(boxes.flatMap((b) => b.links.map((l) => l.key)));
+  const used = new Set(shortcutKeys().values());
   return KEYS.find((k) => !used.has(k)) ?? '';
 }
 // Files saved before automatic shortcuts have no autoKeys mark: give keys to the sites that lack them
@@ -270,12 +287,13 @@ function render() {
     return;
   }
   const filtering = !editing && (tag || $('search').value.trim());
-  const nodes = boxes.filter((b) => !filtering || b.links.some(matches)).map((b) => renderBox(b, filtering));
+  const shortcuts = shortcutKeys();
+  const nodes = boxes.filter((b) => !filtering || b.links.some(matches)).map((b) => renderBox(b, filtering, shortcuts));
   if (editing) nodes.push(el('button', { type: 'button', className: 'newbox', textContent: t('newBox'), onclick: () => openBox() }));
   else if (!nodes.length) nodes.push(el('div', { className: 'empty' }, el('h2', { textContent: t('nothingFound') })));
   main.replaceChildren(...nodes);
 }
-function renderBox(box, filtering) {
+function renderBox(box, filtering, shortcuts) {
   const node = el('section', { className: 'box' });
   node.style.setProperty('--c', COLORS[box.color][0]);
   node.style.setProperty('--on', COLORS[box.color][1]);
@@ -286,7 +304,7 @@ function renderBox(box, filtering) {
     node.append(head);
   }
   const list = el('div', { className: 'links' });
-  list.append(...box.links.filter((l) => !filtering || matches(l)).map((l) => renderLink(l)));
+  list.append(...box.links.filter((l) => !filtering || matches(l)).map((l) => renderLink(l, shortcuts.get(l.id))));
   if (editing) {
     list.append(el('button', { type: 'button', className: 'link add', textContent: t('addSite'), onclick: () => openLink(box.id) }));
     makeDraggable(node, 'box', box.id);
@@ -294,7 +312,7 @@ function renderBox(box, filtering) {
   node.append(list);
   return node;
 }
-function renderLink(link) {
+function renderLink(link, shortcut) {
   const node = editing
     ? el('button', { type: 'button', onclick: () => openLink(null, link.id) })
     : el('a', { href: link.url });
@@ -302,7 +320,7 @@ function renderLink(link) {
   node.title = link.name;
   const letter = el('i', { textContent: [...link.name][0].toUpperCase(), ariaHidden: 'true' });
   node.append(letter, el('span', { textContent: link.name }));
-  if (link.key) node.append(el('kbd', { textContent: link.key }));
+  if (shortcut) node.append(el('kbd', { textContent: shortcut }));
   hasIcon(link.url).then((ok) => {
     if (ok) letter.replaceWith(el('img', { src: faviconUrl(link.url), alt: '', draggable: false }));
   });
@@ -374,7 +392,7 @@ function openLink(boxId, linkId = null) {
   f.url.value = link?.url ?? '';
   f.name.value = link?.name ?? '';
   f.tags.value = link?.tags.join(', ') ?? '';
-  f.key.value = link ? link.key : nextKey();
+  f.key.value = link ? shortcutKeys().get(link.id) : nextKey();
   f.big.checked = link?.big ?? false;
   linkDialog.showModal();
   f.url.focus();
@@ -404,7 +422,8 @@ linkForm.addEventListener('submit', (e) => {
     tags: parseTags(f.tags.value.split(',')), key: f.key.value, big: f.big.checked,
   };
   // A key opens exactly one site: whoever had this key gets another one below
-  const robbed = link.key && boxes.flatMap((b) => b.links).find((l) => l.key === link.key && l.id !== link.id);
+  const shortcuts = shortcutKeys();
+  const robbed = link.key && boxes.flatMap((b) => b.links).find((l) => shortcuts.get(l.id) === link.key && l.id !== link.id);
   const at = target.links.findIndex((l) => l.id === link.id);
   if (at >= 0) target.links[at] = link;
   else { takeLink(link.id); target.links.push(link); }
@@ -483,7 +502,8 @@ document.addEventListener('keydown', (e) => {
   if (e.target.closest?.('input,select,dialog')) return;
   if (e.key === '/' || e.code === 'Slash') { e.preventDefault(); $('search').focus(); return; }
   const key = keyOf(e);
-  const link = key && boxes.flatMap((b) => b.links).find((l) => l.key === key);
+  const shortcuts = shortcutKeys();
+  const link = key && boxes.flatMap((b) => b.links).find((l) => shortcuts.get(l.id) === key);
   if (link) window.open(link.url, '_blank', 'noopener');
 });
 // Another tab or another computer changed the boxes

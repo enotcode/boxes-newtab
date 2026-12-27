@@ -36,6 +36,8 @@ When an address has no protocol, Boxes uses HTTP for localhost and local IP addr
 
 Every new site gets the next free key: `1`–`9`, `0`, then letters. To change it, edit the site and press another key in the **Key** field, or press Backspace there to remove it.
 
+If sites added on different computers have the same key, Boxes assigns a free key to each conflicting site in a consistent order. A resolved key can change as additional conflicts sync. If all keys are taken, remaining sites have no shortcut.
+
 Chrome puts the cursor in the address bar when a new tab opens, so click the page once before using keyboard shortcuts.
 
 ## Sync between computers
