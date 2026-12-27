@@ -464,12 +464,28 @@ boxForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = boxForm.elements;
   const values = { name: f.name.value.trim(), color: f.color.value, cols: Number(f.cols.value) };
-  const box = findBox(boxCtx);
-  if (box) Object.assign(box, values);
-  else boxes.push({ id: crypto.randomUUID(), ...values, links: [] });
-  editing = true; // show where to add sites right away
+  const id = boxCtx;
   boxDialog.close();
-  save();
+  if (id === null) {
+    boxes.push({ id: crypto.randomUUID(), ...values, links: [] });
+    editing = true; // show where to add sites right away
+    save();
+    return;
+  }
+  // A remote deletion may already be in storage but still be waiting for refresh.
+  queue = queue.then(async () => {
+    const key = BOX + id;
+    const wasSaved = saved.has(key);
+    const stored = await chrome.storage.sync.get(key);
+    await refresh();
+    const box = findBox(id);
+    if (!box || (wasSaved && !Object.hasOwn(stored, key))) return;
+    Object.assign(box, values);
+    cancelUndo();
+    editing = true;
+    render();
+    await write();
+  }).catch(showSaveError);
 });
 boxForm.querySelector('[data-act=delete]').onclick = () => {
   boxDialog.close();
